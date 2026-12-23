@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipForge AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0c12;color:white;
+ font-family:Arial,sans-serif;padding:22px;
+}
+header{display:flex;align-items:center;gap:12px;margin-bottom:35px}
+.logo{
+ background:#7655ed;padding:12px;border-radius:13px;
+ font-size:23px
+}
+h1{font-size:23px;margin:0}
+header p{color:#999;margin:5px 0;font-size:12px}
+h2{font-size:25px;margin-bottom:8px}
+.sub{color:#999;font-size:14px;line-height:1.5}
+.card{
+ background:#151722;border:1px solid #292b39;
+ border-radius:17px;padding:18px;margin-top:22px;
+}
+.upload{
+ border:2px dashed #55506f;border-radius:14px;
+ padding:30px 12px;text-align:center;
+}
+.upload input{width:100%;margin-top:15px;color:#bbb}
+button{
+ border:0;border-radius:11px;padding:15px;
+ background:#7655ed;color:white;font-weight:bold;
+ font-size:15px;width:100%;margin-top:15px;
+}
+button:active{opacity:.7}
+.secondary{background:#292b3b}
+video{width:100%;border-radius:12px;margin-top:15px}
+label{display:block;color:#bbb;font-size:13px;margin-top:17px}
+input[type=number]{
+ width:100%;padding:13px;margin-top:8px;
+ border:1px solid #383a4b;border-radius:9px;
+ background:#0d0f18;color:white;font-size:16px;
+}
+.result{
+ background:#202238;padding:15px;border-radius:12px;
+ margin-top:12px;
+}
+.purple{color:#a995ff}
+small{color:#999}
+footer{text-align:center;color:#777;font-size:12px;margin:35px 0}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">✂️</div>
+ <div>
+  <h1>ClipForge <span class="purple">AI</span></h1>
+  <p>YOUR PERSONAL CLIPPING STUDIO</p>
+ </div>
+</header>
+
+<h2>Transforma vídeos em clips.</h2>
+<p class="sub">Carrega um vídeo e prepara os teus melhores momentos para TikTok, Reels e Shorts.</p>
+
+<div class="card">
+ <h3>🎬 Importar vídeo</h3>
+ <div class="upload">
+  <div style="font-size:35px">📁</div>
+  <p>Escolhe um vídeo do teu iPhone</p>
+  <input type="file" id="file" accept="video/*">
+ </div>
+
+ <video id="video" controls playsinline hidden></video>
+
+ <div id="editor" hidden>
+  <h3>✂️ Criar o teu clip</h3>
+
+  <label>Início (segundos)</label>
+  <input type="number" id="start" value="0" min="0">
+
+  <label>Fim (segundos)</label>
+  <input type="number" id="end" value="30" min="1">
+
+  <button onclick="previewClip()">▶ Pré-visualizar corte</button>
+  <div id="message" class="result">
+   Escolhe o início e o fim do teu clip.
+  </div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>✨ AI Clip Finder</h3>
+ <p class="sub">
+  A próxima etapa será adicionar inteligência artificial
+  para encontrar automaticamente os momentos mais
+  engraçados, inesperados e interessantes.
+ </p>
+ <button class="secondary" onclick="alert('O motor de inteligência artificial será adicionado na próxima versão!')">
+  ✨ Encontrar momentos virais
+ </button>
+ <small>Motor de IA ainda em desenvolvimento.</small>
+</div>
+
+<div class="card">
+ <h3>📱 Formato de vídeo</h3>
+ <p class="sub">O nosso objetivo é exportar clips em formato vertical 9:16.</p>
+ <div class="result">
+  <span class="purple">9:16</span> &nbsp; TikTok / Reels / Shorts
+ </div>
+</div>
+
+<footer>CLIPFORGE AI · YOUR OWN CLIPPING TOOL</footer>
+
+<script>
+const fileInput=document.getElementById("file");
+const video=document.getElementById("video");
+const editor=document.getElementById("editor");
+let videoURL=null;
+
+fileInput.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ video.src=videoURL;
+ video.hidden=false;
+ editor.hidden=false;
+
+ video.onloadedmetadata=()=>{
+  document.getElementById("start").value=0;
+  document.getElementById("end").value=Math.floor(video.duration);
+  document.getElementById("message").textContent=
+  "Vídeo carregado! Duração: "+Math.floor(video.duration)+" segundos.";
+ };
+});
+
+function previewClip(){
+ const start=Number(document.getElementById("start").value);
+ const end=Number(document.getElementById("end").value);
+
+ if(!video.src){
+  alert("Carrega primeiro um vídeo.");
+  return;
+ }
+
+ if(start<0||end<=start||end>video.duration){
+  alert("Verifica os tempos do teu clip.");
+  return;
+ }
+
+ video.currentTime=start;
+ video.play();
+
+ const message=document.getElementById("message");
+ message.textContent="A pré-visualizar o momento selecionado.";
+
+ function checkEnd(){
+  if(video.currentTime>=end){
+   video.pause();
+   video.removeEventListener("timeupdate",checkEnd);
+  }
+ }
+ video.addEventListener("timeupdate",checkEnd);
+}
+</script>
+
+</body>
+</html>
